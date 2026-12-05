@@ -13,21 +13,12 @@ resource "google_container_cluster" "this" {
   # Location (region) for the cluster
   location = var.GOOGLE_REGION
 
-  # Set initial node count (required, but will remove default pool)
-  initial_node_count       = 1
-  # Remove default node pool to use custom node pools instead
-  remove_default_node_pool = true
+  # Create cluster without default node pool (replaces deprecated remove_default_node_pool)
+  initial_node_count = 0
 
   # Workload Identity configuration for GKE
   workload_identity_config {
     workload_pool = "${var.GOOGLE_PROJECT}.svc.id.goog"
-  }
-
-  # Node configuration for metadata
-  node_config {
-    workload_metadata_config {
-      mode = "GKE_METADATA"
-    }
   }
 }
 
@@ -48,6 +39,11 @@ resource "google_container_node_pool" "this" {
   node_config {
     # Machine type for the nodes
     machine_type = var.GKE_MACHINE_TYPE
+
+    # Node configuration for metadata (Workload Identity)
+    workload_metadata_config {
+      mode = "GKE_METADATA"
+    }
   }
 }
 
