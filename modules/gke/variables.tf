@@ -34,3 +34,9 @@ variable "disk_size_gb" {
   default     = 30
   description = "Boot disk size per node (GB)"
 }
+
+variable "deletion_protection" {
+  type        = bool
+  default     = false
+  description = "Protect GKE cluster from accidental deletion (set true in prod)"
+}

@@ -1,8 +1,8 @@
 resource "google_container_cluster" "this" {
-  name               = var.cluster_name
-  location           = var.location
-  initial_node_count = 0
-
+  name                = var.cluster_name
+  location            = var.location
+  initial_node_count  = 0
+  deletion_protection = var.deletion_protection
   workload_identity_config {
     workload_pool = "${var.project_id}.svc.id.goog"
   }
