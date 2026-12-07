@@ -45,6 +45,12 @@ variable "git_pull_secret" {
   description = "Optional existing Kubernetes Secret name in flux-system for private Git repo auth"
 }
 
+variable "git_ssh_auth_enabled" {
+  type        = bool
+  default     = false
+  description = "Create a Flux SSH pullSecret from git_ssh_private_key (must be statically known at plan time)"
+}
+
 variable "git_ssh_private_key" {
   type        = string
   default     = ""

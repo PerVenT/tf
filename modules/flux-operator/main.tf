@@ -10,7 +10,7 @@ resource "helm_release" "flux_operator" {
 }
 
 resource "kubernetes_secret_v1" "git_auth" {
-  count      = var.git_ssh_private_key != "" ? 1 : 0
+  count      = var.git_ssh_auth_enabled ? 1 : 0
   depends_on = [helm_release.flux_operator]
 
   metadata {
@@ -26,7 +26,7 @@ resource "kubernetes_secret_v1" "git_auth" {
 }
 
 locals {
-  effective_pull_secret = var.git_ssh_private_key != "" ? kubernetes_secret_v1.git_auth[0].metadata[0].name : var.git_pull_secret
+  effective_pull_secret = var.git_ssh_auth_enabled ? kubernetes_secret_v1.git_auth[0].metadata[0].name : var.git_pull_secret
 
   sync_config = merge(
     {
