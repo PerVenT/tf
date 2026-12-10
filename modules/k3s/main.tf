@@ -4,6 +4,13 @@ locals {
 
   disable_flags = join(" ", [for c in var.disable_components : "--disable=${c}"])
   cilium_flags  = var.cilium_mode ? "--flannel-backend=none --disable-network-policy --disable-kube-proxy" : ""
+  oidc_flags = var.oidc_issuer_url != "" ? join(" ", [
+    "--kube-apiserver-arg=oidc-issuer-url=${var.oidc_issuer_url}",
+    "--kube-apiserver-arg=oidc-client-id=${var.oidc_client_id}",
+    "--kube-apiserver-arg=oidc-username-claim=preferred_username",
+    "--kube-apiserver-arg=oidc-groups-claim=groups",
+    "--kube-apiserver-arg=oidc-groups-prefix=oidc:",
+  ]) : ""
   tls_sans      = distinct([local.server_node.public_ip, local.server_node.private_ip])
   tls_san_flags = join(" ", [for ip in local.tls_sans : "--tls-san=${ip}"])
   k3s_env       = var.k3s_version != "" ? "INSTALL_K3S_VERSION=\"${var.k3s_version}\"" : "INSTALL_K3S_CHANNEL=\"${var.k3s_channel}\""
@@ -40,6 +47,7 @@ resource "ssh_resource" "server" {
           --advertise-address="${local.server_node.private_ip}" \
           ${local.tls_san_flags} \
           ${local.cilium_flags} \
+          ${local.oidc_flags} \
           ${local.disable_flags} \
           --write-kubeconfig-mode=644
 

@@ -60,3 +60,15 @@ variable "cilium_mode" {
   default     = true
   description = "Prepare k3s for Cilium eBPF (--flannel-backend=none --disable-network-policy --disable-kube-proxy)"
 }
+
+variable "oidc_issuer_url" {
+  type        = string
+  default     = ""
+  description = "Optional OIDC issuer URL (e.g. https://auth.demo.pervent.dev) for kube-apiserver JWT auth"
+}
+
+variable "oidc_client_id" {
+  type        = string
+  default     = "kbot"
+  description = "OIDC client ID configured on kube-apiserver when oidc_issuer_url is set"
+}
