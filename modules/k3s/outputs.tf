@@ -1,4 +1,4 @@
-# Universal Cluster Contract (compatible with kubernetes, helm, and flux providers)
+# Universal Cluster Contract — однаковий набір outputs у k3s / k3d / kind / gke
 output "name" {
   value = var.cluster_name
 }
@@ -10,6 +10,10 @@ output "endpoint" {
 output "api_host" {
   description = "Private/internal IP of Kubernetes API server (used by Cilium k8sServiceHost)"
   value       = local.server_node.private_ip
+}
+
+output "api_port" {
+  value = 6443
 }
 
 output "ca_certificate" {
@@ -24,6 +28,11 @@ output "client_certificate" {
 
 output "client_key" {
   value     = base64decode(local.kubeconfig_parsed.users[0].user["client-key-data"])
+  sensitive = true
+}
+
+output "token" {
+  value     = null
   sensitive = true
 }
 
