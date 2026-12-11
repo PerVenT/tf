@@ -40,3 +40,8 @@ output "kubeconfig" {
   value     = kind_cluster.this.kubeconfig
   sensitive = true
 }
+
+output "cni_values" {
+  description = "Distro-специфічні Helm overrides для CNI (Cilium), які підмішує platform-bootstrap"
+  value       = {}
+}

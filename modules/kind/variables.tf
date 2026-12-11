@@ -3,10 +3,10 @@ variable "cluster_name" {
   description = "Cluster name (kube context буде kind-<cluster_name>)"
 }
 
-variable "k8s_version" {
+variable "node_image" {
   type        = string
   default     = ""
-  description = "Тег образу kindest/node (напр. v1.35.0). Порожньо = дефолтний образ встановленої версії kind"
+  description = "Образ ноди (напр. kindest/node:v1.35.0). Порожньо = дефолт встановленої версії kind"
 }
 
 variable "workers" {
@@ -26,24 +26,6 @@ variable "cilium_mode" {
   description = "Без default CNI (kindnet) і без kube-proxy — під Cilium eBPF з kube-proxy replacement"
 }
 
-variable "http_port" {
-  type        = number
-  default     = 80
-  description = "Host-порт, прокинутий на 80 control-plane ноди (ingress через hostNetwork)"
-}
-
-variable "https_port" {
-  type        = number
-  default     = 443
-  description = "Host-порт, прокинутий на 443 control-plane ноди"
-}
-
-variable "api_port" {
-  type        = number
-  default     = 0
-  description = "Host-порт Kubernetes API на 127.0.0.1 (0 = випадковий)"
-}
-
 variable "pod_subnet" {
   type        = string
   default     = "10.244.0.0/16"
@@ -56,8 +38,28 @@ variable "service_subnet" {
   description = "Service CIDR"
 }
 
-variable "allow_remote_docker" {
-  type        = bool
-  default     = false
-  description = "Дозволити створення кластера на НЕ локальному docker endpoint (ssh://, tcp://). Захист від випадкового apply у віддалений docker context"
+
+# --- Локальні порти (Docker Engine у WSL, unix:///var/run/docker.sock) ---
+variable "listen_address" {
+  type        = string
+  default     = "127.0.0.1"
+  description = "Адреса, на якій публікуються API і порти 80/443 (127.0.0.1 — лише з цієї машини)"
+}
+
+variable "api_port" {
+  type        = number
+  default     = 6443
+  description = "Порт Kubernetes API на listen_address"
+}
+
+variable "http_port" {
+  type        = number
+  default     = 80
+  description = "Порт на listen_address → 80 ingress"
+}
+
+variable "https_port" {
+  type        = number
+  default     = 443
+  description = "Порт на listen_address → 443 ingress"
 }

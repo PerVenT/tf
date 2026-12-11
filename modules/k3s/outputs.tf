@@ -41,3 +41,8 @@ output "kubeconfig" {
   value       = local.kubeconfig_raw
   sensitive   = true
 }
+
+output "cni_values" {
+  description = "Distro-специфічні Helm overrides для CNI (Cilium), які підмішує platform-bootstrap"
+  value       = {}
+}

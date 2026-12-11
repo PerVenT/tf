@@ -3,20 +3,20 @@ variable "cluster_name" {
   description = "Cluster name (kube context буде k3d-<cluster_name>)"
 }
 
-variable "k3s_image" {
+variable "node_image" {
   type        = string
   default     = ""
-  description = "Образ k3s (напр. rancher/k3s:v1.35.5-k3s1). Порожньо = дефолт встановленого k3d"
+  description = "Образ ноди (напр. rancher/k3s:v1.35.5-k3s1). Порожньо = дефолт встановленого k3d"
 }
 
-variable "agents" {
+variable "workers" {
   type        = number
   default     = 2
   description = "Кількість agent-нод (крім 1 server)"
 
   validation {
-    condition     = var.agents >= 0
-    error_message = "agents must be >= 0."
+    condition     = var.workers >= 0
+    error_message = "workers must be >= 0."
   }
 }
 
@@ -24,36 +24,6 @@ variable "cilium_mode" {
   type        = bool
   default     = true
   description = "Без flannel / network-policy / kube-proxy — під Cilium eBPF з kube-proxy replacement"
-}
-
-variable "disable_components" {
-  type        = list(string)
-  default     = ["traefik", "servicelb"]
-  description = "Вбудовані компоненти k3s, які вимикаємо (Envoy Gateway + Cilium їх замінюють)"
-}
-
-variable "http_port" {
-  type        = number
-  default     = 80
-  description = "Host-порт → 80 через k3d serverlb (на всі ноди)"
-}
-
-variable "https_port" {
-  type        = number
-  default     = 443
-  description = "Host-порт → 443 через k3d serverlb"
-}
-
-variable "api_port" {
-  type        = number
-  default     = 6550
-  description = "Host-порт Kubernetes API на 127.0.0.1 (фіксований → endpoint відомий на етапі plan)"
-}
-
-variable "node_memory" {
-  type        = string
-  default     = ""
-  description = "Ліміт RAM на ноду (напр. 2g). Порожньо = без ліміту"
 }
 
 variable "pod_subnet" {
@@ -68,8 +38,40 @@ variable "service_subnet" {
   description = "Service CIDR (k3s --service-cidr)"
 }
 
-variable "allow_remote_docker" {
-  type        = bool
-  default     = false
-  description = "Дозволити створення кластера на НЕ локальному docker endpoint (ssh://, tcp://). Захист від випадкового apply у віддалений docker context"
+variable "disable_components" {
+  type        = list(string)
+  default     = ["traefik", "servicelb"]
+  description = "Вбудовані компоненти k3s, які вимикаємо (Envoy Gateway + Cilium їх замінюють)"
+}
+
+variable "node_memory" {
+  type        = string
+  default     = ""
+  description = "Ліміт RAM на ноду (напр. 2g). Порожньо = без ліміту (тільки k3d, kind так не вміє)"
+}
+
+
+# --- Локальні порти (Docker Engine у WSL, unix:///var/run/docker.sock) ---
+variable "listen_address" {
+  type        = string
+  default     = "127.0.0.1"
+  description = "Адреса, на якій публікуються API і порти 80/443 (127.0.0.1 — лише з цієї машини)"
+}
+
+variable "api_port" {
+  type        = number
+  default     = 6443
+  description = "Порт Kubernetes API на listen_address"
+}
+
+variable "http_port" {
+  type        = number
+  default     = 80
+  description = "Порт на listen_address → 80 ingress"
+}
+
+variable "https_port" {
+  type        = number
+  default     = 443
+  description = "Порт на listen_address → 443 ingress"
 }

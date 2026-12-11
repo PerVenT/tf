@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# data "external": stdin = {"cluster": "..."}, stdout = {"kubeconfig": "<yaml>"}
+# data "external": stdin = {"cluster": "...", "docker_host": "..."}, stdout = {"kubeconfig": "<yaml>"}
 set -euo pipefail
-cluster=$(jq -r .cluster)
-k3d kubeconfig get "$cluster" | jq -Rs '{kubeconfig: .}'
+q=$(cat)
+export DOCKER_HOST=$(jq -r .docker_host <<<"$q")
+k3d kubeconfig get "$(jq -r .cluster <<<"$q")" | jq -Rs '{kubeconfig: .}'

@@ -1,4 +1,7 @@
 locals {
+  # Завжди локальний Docker Engine у WSL — активний docker context (напр. prod) ігнорується
+  docker_host = "unix:///var/run/docker.sock"
+
   k3s_args = concat(
     [for c in var.disable_components : "--disable=${c}@server:*"],
     [
@@ -15,13 +18,13 @@ locals {
   create_cmd = join(" ", compact(concat(
     [
       "k3d cluster create ${var.cluster_name}",
-      "--servers 1 --agents ${var.agents}",
-      "--api-port 127.0.0.1:${var.api_port}",
-      "--port '127.0.0.1:${var.http_port}:80@loadbalancer'",
-      "--port '127.0.0.1:${var.https_port}:443@loadbalancer'",
+      "--servers 1 --agents ${var.workers}",
+      "--api-port ${var.listen_address}:${var.api_port}",
+      "--port '${var.listen_address}:${var.http_port}:80@loadbalancer'",
+      "--port '${var.listen_address}:${var.https_port}:443@loadbalancer'",
       "--kubeconfig-update-default --kubeconfig-switch-context=false",
       "--wait --timeout 300s",
-      var.k3s_image != "" ? "--image ${var.k3s_image}" : "",
+      var.node_image != "" ? "--image ${var.node_image}" : "",
       var.node_memory != "" ? "--servers-memory ${var.node_memory} --agents-memory ${var.node_memory}" : "",
     ],
     [for a in local.k3s_args : "--k3s-arg '${a}'"]
@@ -29,41 +32,47 @@ locals {
 }
 
 # k3d не має стабільного TF-провайдера → керуємо CLI. Будь-яка зміна параметрів = перестворення кластера.
+# DOCKER_HOST задаємо явно в кожному виклику → активний docker context ні на що не впливає.
 resource "terraform_data" "cluster" {
   input            = { name = var.cluster_name }
   triggers_replace = [local.create_cmd]
 
-  lifecycle {
-    precondition {
-      condition     = var.allow_remote_docker || local.docker_is_local
-      error_message = "Docker endpoint '${local.docker_endpoint}' не локальний. Перемкнись: `docker context use default` (або export DOCKER_HOST=unix:///var/run/docker.sock), або явно задай allow_remote_docker = true."
-    }
-  }
-
   provisioner "local-exec" {
     interpreter = ["bash", "-c"]
+    environment = { DOCKER_HOST = local.docker_host }
     command     = <<-EOT
       set -euo pipefail
+      # Якщо попередній create впав на середині, ресурс стає tainted, а destroy-провізіонер
+      # для tainted ресурсів не запускається → прибираємо залишок вручну
+      k3d cluster delete "${var.cluster_name}" >/dev/null 2>&1 || true
       ${local.create_cmd}
-      %{if var.cilium_mode}bash ${path.module}/bpf-mounts.sh ${var.cluster_name}%{endif}
+      %{if var.cilium_mode}bash "${path.module}/bpf-mounts.sh" "${var.cluster_name}"%{endif}
     EOT
   }
 
   provisioner "local-exec" {
-    when    = destroy
-    command = "k3d cluster delete ${self.input.name}"
+    when        = destroy
+    environment = { DOCKER_HOST = "unix:///var/run/docker.sock" }
+    command     = "k3d cluster delete ${self.input.name}"
   }
 }
 
-# Kubeconfig читаємо щоразу з живого кластера (без файлів на диску).
-# Якщо кластер видалили поза TF — plan впаде тут: зроби `tofu state rm` або `tofu apply -replace`.
+# Kubeconfig читаємо щоразу з живого кластера.
+# Якщо кластер видалили поза TF — plan впаде тут: зроби `tofu apply -replace=...terraform_data.cluster`.
 data "external" "kubeconfig" {
   depends_on = [terraform_data.cluster]
   program    = ["bash", "${path.module}/kubeconfig.sh"]
-  query      = { cluster = var.cluster_name }
+  query = {
+    cluster     = var.cluster_name
+    docker_host = local.docker_host
+  }
 }
 
 locals {
-  kubeconfig_raw    = replace(data.external.kubeconfig.result.kubeconfig, "https://0.0.0.0:", "https://127.0.0.1:")
+  endpoint = "https://${var.listen_address}:${var.api_port}"
+
+  # k3d може підставити в server 0.0.0.0 → нормалізуємо до listen_address
+  kubeconfig_raw    = replace(data.external.kubeconfig.result.kubeconfig, "https://0.0.0.0:", "https://${var.listen_address}:")
   kubeconfig_parsed = yamldecode(local.kubeconfig_raw)
 }
+

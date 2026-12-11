@@ -17,7 +17,8 @@ module "cilium" {
   operator_replicas        = var.cni.operator_replicas
   hubble_enabled           = var.cni.hubble_enabled
   l2_announcements_enabled = var.cni.l2_announcements_enabled
-  extra_values             = var.cni.extra_values
+  # спершу overrides від distro (контракт), поверх — явні з env
+  extra_values = merge(var.cluster.cni_values, var.cni.extra_values)
 }
 
 # Layer 2b: Gateway API (dedicated Envoy Gateway)

@@ -1,4 +1,3 @@
-# Universal Cluster Contract — однаковий набір outputs у k3s / k3d / kind / gke
 output "name" {
   value = google_container_cluster.this.name
 }
@@ -60,4 +59,9 @@ output "kubeconfig" {
       context = { cluster = google_container_cluster.this.name, user = google_container_cluster.this.name }
     }]
   })
+}
+
+output "cni_values" {
+  description = "Distro-специфічні Helm overrides для CNI (Cilium), які підмішує platform-bootstrap"
+  value       = {}
 }

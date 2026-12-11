@@ -4,8 +4,8 @@ output "name" {
 }
 
 output "endpoint" {
-  description = "API endpoint для TF/kubectl з хоста (фіксований порт → відомий на plan)"
-  value       = "https://127.0.0.1:${var.api_port}"
+  description = "API endpoint для TF/kubectl (відомий уже на plan)"
+  value       = local.endpoint
 }
 
 output "ca_certificate" {
@@ -40,4 +40,17 @@ output "api_port" {
 output "kubeconfig" {
   value     = local.kubeconfig_raw
   sensitive = true
+}
+
+output "cni_values" {
+  description = "Distro-специфічні Helm overrides для CNI (Cilium), які підмішує platform-bootstrap"
+  value = {
+    # Ноди k3d — контейнери з приватним cgroupns. Автомонтування Cilium (nsenter лише в mount ns)
+    # монтує cgroup2 з коренем у pod-і самого агента → socket-LB не бачить pod-ів і ClusterIP не працює.
+    # Беремо корінь cgroup ноди напряму.
+    cgroup = {
+      autoMount = { enabled = false }
+      hostRoot  = "/sys/fs/cgroup"
+    }
+  }
 }

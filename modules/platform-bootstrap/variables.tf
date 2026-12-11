@@ -2,9 +2,10 @@
 # Зайві атрибути (endpoint, сертифікати…) відкидаються — провайдери налаштовує root-модуль.
 variable "cluster" {
   type = object({
-    name     = string
-    api_host = string
-    api_port = number
+    name       = string
+    api_host   = string
+    api_port   = number
+    cni_values = optional(any, {})
   })
   description = "Cluster Contract (достатньо передати module.<distro> цілком)"
 }
