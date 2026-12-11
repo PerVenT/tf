@@ -4,11 +4,11 @@ terraform {
   required_providers {
     ssh = {
       source  = "loafoe/ssh"
-      version = ">= 2.7"
+      version = ">= 2.9"
     }
     random = {
       source  = "hashicorp/random"
-      version = ">= 3.6"
+      version = ">= 3.9"
     }
   }
 }

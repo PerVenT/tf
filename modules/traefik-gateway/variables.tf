@@ -1,7 +1,7 @@
 variable "chart_version" {
   type        = string
-  default     = "42.1.0"
-  description = "Traefik Helm chart version (requires Gateway API v1.7.0 CRDs installed)"
+  default     = "43.2.0"
+  description = "Traefik Helm chart version (чарт не постачає Gateway API CRDs — їх треба встановити заздалегідь)"
 }
 
 variable "namespace" {

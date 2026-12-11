@@ -1,6 +1,6 @@
 variable "chart_version" {
   type        = string
-  default     = "v1.10.0"
+  default     = "v1.10.1"
   description = "Envoy Gateway OCI Helm chart version"
 }
 

@@ -27,7 +27,7 @@ variable "cni" {
 variable "gateway" {
   type = object({
     enabled       = optional(bool, true)
-    chart_version = optional(string, "v1.10.0")
+    chart_version = optional(string, "v1.10.1")
     namespace     = optional(string, "envoy-gateway-system")
   })
   default     = {}
@@ -70,8 +70,8 @@ variable "flux" {
   type = object({
     enabled          = optional(bool, true)
     namespace        = optional(string, "flux-system")
-    operator_version = optional(string, "0.64.0")
-    instance_version = optional(string, "0.64.0")
+    operator_version = optional(string, "0.65.0")
+    instance_version = optional(string, "0.65.0")
     flux_version     = optional(string, "2.x")
     cluster_type     = optional(string, "kubernetes")
   })

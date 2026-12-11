@@ -6,13 +6,13 @@ variable "namespace" {
 
 variable "operator_version" {
   type        = string
-  default     = "0.64.0"
+  default     = "0.65.0"
   description = "Flux Operator OCI Helm chart version"
 }
 
 variable "instance_version" {
   type        = string
-  default     = "0.64.0"
+  default     = "0.65.0"
   description = "Flux Instance OCI Helm chart version"
 }
 

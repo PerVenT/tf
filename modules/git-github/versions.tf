@@ -4,11 +4,11 @@ terraform {
   required_providers {
     github = {
       source  = "integrations/github"
-      version = ">= 6.6"
+      version = ">= 6.13"
     }
     tls = {
       source  = "hashicorp/tls"
-      version = ">= 4.0"
+      version = ">= 4.4"
     }
   }
 }

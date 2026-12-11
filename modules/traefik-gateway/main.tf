@@ -30,8 +30,11 @@ resource "helm_release" "traefik" {
         name    = var.gateway_class_name
       }
       hostNetwork = var.host_network
+      # chart >= 43: тип сервісу задається через service.spec
       service = {
-        type = var.host_network ? "ClusterIP" : var.service_type
+        spec = {
+          type = var.host_network ? "ClusterIP" : var.service_type
+        }
       }
     })
   ]
