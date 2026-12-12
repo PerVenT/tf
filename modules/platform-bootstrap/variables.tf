@@ -74,7 +74,8 @@ variable "flux" {
     instance_version = optional(string, "0.65.0")
     flux_version     = optional(string, "2.x")
     cluster_type     = optional(string, "kubernetes")
+    cluster_vars     = optional(map(string), {})
   })
   default     = {}
-  description = "Layer 2d: Flux Operator + FluxInstance"
+  description = "Layer 2d: Flux Operator + FluxInstance (cluster_vars → ConfigMap flux-system/cluster-vars)"
 }

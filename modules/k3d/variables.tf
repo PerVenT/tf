@@ -55,7 +55,7 @@ variable "node_memory" {
 variable "listen_address" {
   type        = string
   default     = "127.0.0.1"
-  description = "Адреса, на якій публікуються API і порти 80/443 (127.0.0.1 — лише з цієї машини)"
+  description = "Адреса, на якій публікуються порти 80/443 (і API, якщо api_listen_address порожній). 127.0.0.1 — лише з цієї машини"
 }
 
 variable "api_port" {
@@ -74,4 +74,28 @@ variable "https_port" {
   type        = number
   default     = 443
   description = "Порт на listen_address → 443 ingress"
+}
+
+# --- API: доступ з LAN і OIDC ---
+variable "api_listen_address" {
+  type        = string
+  default     = ""
+  description = "Адреса, на якій публікується Kubernetes API. Порожньо = listen_address. 0.0.0.0 — доступ з LAN (endpoint для TF лишається 127.0.0.1)"
+}
+
+variable "api_extra_sans" {
+  type        = list(string)
+  default     = []
+  description = "Додаткові SAN сертифіката apiserver (напр. LAN-IP машини), щоб kubectl з мережі довіряв API"
+}
+
+variable "apiserver_auth_config_path" {
+  type        = string
+  default     = ""
+  description = "Абсолютний шлях на хості до готового AuthenticationConfiguration (apiserver.config.k8s.io/v1) для OIDC у kube-apiserver. Модуль лише монтує файл; зміна вмісту = перестворення кластера. Порожньо = без OIDC"
+
+  validation {
+    condition     = var.apiserver_auth_config_path == "" || startswith(var.apiserver_auth_config_path, "/")
+    error_message = "apiserver_auth_config_path: потрібен абсолютний шлях."
+  }
 }

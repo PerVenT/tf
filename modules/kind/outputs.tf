@@ -4,7 +4,7 @@ output "name" {
 
 output "endpoint" {
   description = "API endpoint для TF/kubectl з хоста"
-  value       = kind_cluster.this.endpoint
+  value       = replace(kind_cluster.this.endpoint, "https://0.0.0.0:", "https://${local.api_connect}:")
 }
 
 output "ca_certificate" {
@@ -37,7 +37,7 @@ output "api_port" {
 }
 
 output "kubeconfig" {
-  value     = kind_cluster.this.kubeconfig
+  value     = replace(kind_cluster.this.kubeconfig, "https://0.0.0.0:", "https://${local.api_connect}:")
   sensitive = true
 }
 

@@ -75,3 +75,9 @@ variable "cluster_type" {
   default     = "kubernetes"
   description = "Cluster type reported to FluxInstance (kubernetes, openshift, aws, azure, gcp)"
 }
+
+variable "cluster_vars" {
+  type        = map(string)
+  default     = {}
+  description = "Плоскі змінні середовища для Flux: ConfigMap <namespace>/cluster-vars (HelmRelease valuesFrom / Kustomization postBuild.substituteFrom). Порожньо = ConfigMap не створюється"
+}

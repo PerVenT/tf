@@ -54,6 +54,7 @@ module "flux" {
   instance_version = var.flux.instance_version
   flux_version     = var.flux.flux_version
   cluster_type     = var.flux.cluster_type
+  cluster_vars     = var.flux.cluster_vars
 
   git_url  = local.ssh_auth ? module.git[0].ssh_url : var.git.url
   git_ref  = var.git.ref

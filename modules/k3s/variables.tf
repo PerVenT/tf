@@ -64,11 +64,16 @@ variable "cilium_mode" {
 variable "oidc_issuer_url" {
   type        = string
   default     = ""
-  description = "Optional OIDC issuer URL (e.g. https://auth.demo.pervent.dev) for kube-apiserver JWT auth"
+  description = "Optional OIDC issuer URL (e.g. https://auth.example.com) for kube-apiserver JWT auth"
 }
 
 variable "oidc_client_id" {
   type        = string
-  default     = "kbot"
-  description = "OIDC client ID configured on kube-apiserver when oidc_issuer_url is set"
+  default     = ""
+  description = "OIDC client ID (audience) configured on kube-apiserver; required when oidc_issuer_url is set"
+
+  validation {
+    condition     = var.oidc_issuer_url == "" || var.oidc_client_id != ""
+    error_message = "oidc_client_id is required when oidc_issuer_url is set."
+  }
 }

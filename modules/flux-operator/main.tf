@@ -39,10 +39,23 @@ locals {
   )
 }
 
+resource "kubernetes_config_map_v1" "cluster_vars" {
+  count      = length(var.cluster_vars) > 0 ? 1 : 0
+  depends_on = [helm_release.flux_operator]
+
+  metadata {
+    name      = "cluster-vars"
+    namespace = var.namespace
+  }
+
+  data = var.cluster_vars
+}
+
 resource "helm_release" "flux_instance" {
   depends_on = [
     helm_release.flux_operator,
     kubernetes_secret_v1.git_auth,
+    kubernetes_config_map_v1.cluster_vars,
   ]
 
   name       = "flux"
