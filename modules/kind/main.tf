@@ -4,18 +4,21 @@ locals {
   oidc        = var.apiserver_auth_config_path != ""
   auth_path   = "/etc/kubernetes/oidc/auth-config.yaml"
 
-  # kubeadm v1beta4 (kind ≥ 0.27 для k8s ≥ 1.31): extraArgs/extraVolumes — списки
-  apiserver_patch = yamlencode({
+  # kubeadm v1beta4 (kind ≥ 0.27 для k8s ≥ 1.31): extraArgs/extraVolumes — списки.
+  # Окремі патчі без умов усередині обʼєкта: умова над обʼєктами різної форми змушує OpenTofu
+  # уніфікувати типи і перетворює вкладені значення на рядки (readOnly = "true" → kubeadm відкидає конфіг).
+  sans_patches = length(var.api_extra_sans) > 0 ? [yamlencode({
+    kind      = "ClusterConfiguration"
+    apiServer = { certSANs = distinct(concat(["127.0.0.1", "localhost", local.api_addr], var.api_extra_sans)) }
+  })] : []
+  oidc_patches = local.oidc ? [yamlencode({
     kind = "ClusterConfiguration"
-    apiServer = merge(
-      length(var.api_extra_sans) > 0 ? { certSANs = distinct(concat(["127.0.0.1", "localhost", local.api_addr], var.api_extra_sans)) } : {},
-      local.oidc ? {
-        extraArgs    = [{ name = "authentication-config", value = local.auth_path }]
-        extraVolumes = [{ name = "oidc", hostPath = local.auth_path, mountPath = local.auth_path, readOnly = true, pathType = "File" }]
-      } : {}
-    )
-  })
-  patches = length(var.api_extra_sans) > 0 || local.oidc ? [local.apiserver_patch] : null
+    apiServer = {
+      extraArgs    = [{ name = "authentication-config", value = local.auth_path }]
+      extraVolumes = [{ name = "oidc", hostPath = local.auth_path, mountPath = local.auth_path, readOnly = true, pathType = "File" }]
+    }
+  })] : []
+  patches = length(concat(local.sans_patches, local.oidc_patches)) > 0 ? concat(local.sans_patches, local.oidc_patches) : null
 }
 
 # kind_cluster не бачить змін вмісту змонтованого файлу → хеш як тригер перестворення
