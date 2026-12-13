@@ -29,6 +29,9 @@ resource "terraform_data" "auth_config_hash" {
 resource "kind_cluster" "this" {
   name       = var.cluster_name
   node_image = var.node_image != "" ? var.node_image : null
+  # Без цього провайдер експортує kubeconfig у <cwd>/<name>-config (з адмінськими ключами);
+  # kind і так пише контекст у ~/.kube/config — тримаємо одне місце
+  kubeconfig_path = pathexpand("~/.kube/config")
 
   # Без CNI ноди лишаються NotReady, доки не встановлено Cilium → інакше apply зависне
   wait_for_ready = !var.cilium_mode
@@ -36,7 +39,6 @@ resource "kind_cluster" "this" {
   lifecycle {
     replace_triggered_by = [terraform_data.auth_config_hash]
   }
-
 
   kind_config {
     kind        = "Cluster"
