@@ -68,24 +68,27 @@ resource "helm_release" "flux_instance" {
 
   values = [
     yamlencode({
-      instance = {
-        distribution = {
-          version  = var.flux_version
-          registry = "ghcr.io/fluxcd"
-        }
-        cluster = {
-          type = var.cluster_type
-        }
-        components = [
-          "source-controller",
-          "kustomize-controller",
-          "helm-controller",
-          "notification-controller",
-          "image-reflector-controller",
-          "image-automation-controller",
-        ]
-        sync = local.sync_config
-      }
+      instance = merge(
+        {
+          distribution = {
+            version  = var.flux_version
+            registry = "ghcr.io/fluxcd"
+          }
+          cluster = {
+            type = var.cluster_type
+          }
+          components = [
+            "source-controller",
+            "kustomize-controller",
+            "helm-controller",
+            "notification-controller",
+            "image-reflector-controller",
+            "image-automation-controller",
+          ]
+          sync = local.sync_config
+        },
+        length(var.kustomize_patches) > 0 ? { kustomize = { patches = var.kustomize_patches } } : {}
+      )
     })
   ]
 }

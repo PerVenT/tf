@@ -81,3 +81,9 @@ variable "cluster_vars" {
   default     = {}
   description = "Плоскі змінні середовища для Flux: ConfigMap <namespace>/cluster-vars (HelmRelease valuesFrom / Kustomization postBuild.substituteFrom). Порожньо = ConfigMap не створюється"
 }
+
+variable "kustomize_patches" {
+  type        = list(any)
+  default     = []
+  description = "Опційні Kustomize-патчі для FluxInstance"
+}
